@@ -36,4 +36,10 @@
 - re-ran ingest.py: 46 pieces (4.4 and 4.10 are now their own pieces), no warnings, no lines lost.
 - only data/manual.md was changed. The docx in Downloads still has the old numbering, and updates.md still uses the old section numbers (§7.4, §13.2 and so on).
 
-
+## 2026-12-08 - further changes
+- top-level headings with sub-sections (like "## 3. Roles at a Glance" and "## 8. The Reviewer Workflow") were still stuck at the end of the previous piece. Changed ingest.py so every numbered heading starts its own piece. This overrides the earlier decision above.
+- added a warning for any numbered heading found inside a piece, because the old warnings could not catch this.
+- re-ran ingest.py: 56 pieces, no warnings. Headings 2, 3, 4, 5, 7, 8, 9 and 12 are now their own pieces, and 11.1 and 11.2 are split out of Leaves.
+- 7.5 is now only about editing or removing a time log, and the reviewer text moved to piece 8.
+- NOTE: a few pieces have only a heading and no real text (2 Getting Started, 11 Leaves, and the intro). Plan: skip pieces with under 40 characters of text when loading ChromaDB, so they don't take a search slot.
+- still open: updates.md still uses the old section numbers.
