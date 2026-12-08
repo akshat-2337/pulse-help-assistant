@@ -18,6 +18,8 @@ ANY_HEADING = re.compile(r"^#{2,6}\s+\S")
 # a numbered line that is not a Markdown heading, e.g. "4.10 Changing Status"
 
 PLAIN_NUMBERED = re.compile(r"^\d+\.\d+\s+\S")
+# a top-level numbered heading, e.g. "## 8. The Reviewer Workflow"
+TOP_LEVEL = re.compile(r"^#{1,6}\s+\d+\.?\s")
 
 
 # Reads the manual file and returns its lines.
@@ -34,21 +36,19 @@ def parse_heading(line):
     return (m[1], m[2]) if m else None
 
 
-# Splits the manual into one piece per numbered sub-section.
+# Splits the manual into one piece per numbered heading.
 def split_manual(path):
     """Split the manual into pieces: {'section', 'title', 'text'} per sub-section.
 
-    A heading with 2+ number parts (8.3) always starts a piece. A top-level
-    heading (8.) starts one only if the manual has no sub-sections under it.
+    Every numbered heading (8. or 8.3) starts a piece, so a top-level heading
+    keeps its intro text instead of joining the previous piece.
     Everything before the first piece goes into 'intro'. No line is dropped.
     """
     lines = read_lines(path)
-    numbers = [h[0] for h in map(parse_heading, lines) if h]
-    has_subs = {n.split(".")[0] for n in numbers if "." in n}
     pieces = [{"section": "intro", "title": "(front matter)", "text": ""}]
     for line in lines:
         h = parse_heading(line)
-        if h and ("." in h[0] or h[0] not in has_subs):
+        if h:
             pieces.append({"section": h[0], "title": h[1], "text": ""})
         pieces[-1]["text"] += line
     return pieces
@@ -67,8 +67,12 @@ def find_warnings(pieces, lines):
     """Return a list of warning strings about the split."""
     warnings = []
     for p in pieces:
-        if not piece_body(p).strip():
+        top_level = p["section"] != "intro" and "." not in p["section"]
+        if not top_level and not piece_body(p).strip():  # heading-only top-level pieces are fine
             warnings.append(f"empty body: {p['section']} {p['title']}")
+        for line in io.StringIO(p["text"]).readlines()[1:]:
+            if TOP_LEVEL.match(line):
+                warnings.append(f"top-level heading not at the start of a piece ({p['section']}): {line.rstrip()!r}")
     for section, n in Counter(p["section"] for p in pieces).items():
         if n > 1:
             warnings.append(f"duplicate section number: {section} ({n} pieces)")
