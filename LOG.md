@@ -12,3 +12,9 @@
 - removed all bracketed placeholders
 
 
+## 2026-12-08 - kartik sir's changes added to updates.md
+- Additional comments regarding Capacity planning, reports, overlapping time entries,
+- applying for leave, pending leave approval, MIS and task timeline reports, pulse web address 
+- and passwords are added in the updates.md file
+
+
