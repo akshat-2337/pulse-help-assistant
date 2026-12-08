@@ -1,12 +1,12 @@
 # Development Log
 
 
-## 2026-12-08 - Step 1: model check
+## 2026-12-08 - model check
 - Tried: ollama run qwen2.5:7b "hello" (Python 3.14.5, Ollama version 0.40.21)
 - Result: replied in about 10 seconds
 - Decision: keep qwen2.5:7b
 
-## 2026-12-08 - Step 2: pulse manual clean up
+## 2026-12-08 - pulse manual clean up
 - converted the given doc file to a markdown file.
 - removed all images 
 - removed all bracketed placeholders
@@ -17,15 +17,23 @@
 - applying for leave, pending leave approval, MIS and task timeline reports, pulse web address 
 - and passwords are added in the updates.md file
 
-## 2026-12-08 - Step 3: manual splitter (ingest.py, part 1)
-- wrote ingest.py so it splits the manual into one piece per sub-section (like 8.3), using only the standard library.
-- it keeps every table whole, puts the cover page and contents in an "intro" piece, and prints a report with the piece table, 10 random pieces (--seed N) and warnings.
-- first run failed because data/manual.md did not exist, the file was named "Pulse User Manual v2.3.md". Renamed it to manual.md and it ran fine.
-- result: 44 pieces, no lines lost, all 11 tables intact. Two warnings: the unnumbered heading "#### Sections" (inside 4.5) and "4.10 Changing Status, Ownership and Archiving", which is plain text and not a heading, so it gets merged into 4.9.
-- noticed 4.4 Board View has the same problem as 4.10 (bold text, not a heading), so it gets merged into 4.3. My script does not warn about this yet.
-- decision: kept the rule that a top-level heading with sub-sections does not start its own piece. Side effect: e.g. "## 13. Settings You Can Change" ends up at the end of the 12 Leaves piece.
-- drafted an email to sir about the heading issues. Checked the original docx and the same issues are there, so they come from the source and not from my conversion.
-- re-converted the docx to markdown and replaced data/manual.md. No images. Only change: 9 lists are now numbered (1. 2. 3.) instead of bullets, plus one extra space removed in 4.2. Splitter results stayed the same.
-- added one-line comments above each function in ingest.py (code not changed).
-- still open: section 8 is missing and section 6 "Tasks" holds Day View text. Waiting for sir's reply.
+## 2026-12-08 - manual splitter (ingest.py, part 1)
+- wrote ingest.py to split the manual into one piece per sub-section (like 8.3). Tables stay whole, and the cover page and contents go into an "intro" piece.
+- ran it on data/manual.md (renamed from "Pulse User Manual v2.3.md"). Result: 44 pieces, no lines lost, all 11 tables intact.
+- 2 warnings: the unnumbered heading "#### Sections" (inside 4.5), and "4.10 Changing Status, Ownership and Archiving", which is plain text and not a heading, so it gets merged into 4.9. 4.4 Board View has the same problem and gets merged into 4.3.
+- the same issues are in the original docx, so they come from the source. Drafted an email to sir about them.
+- decision: a top-level heading with sub-sections does not start its own piece, as the spec says. So "## 13. Settings You Can Change" ends up at the end of the 12 Leaves piece.
+- re-converted the docx to markdown and replaced data/manual.md. No images. Only change: 9 lists are now numbered instead of bulleted.
+- added one-line comments above each function in ingest.py.
+- still open: section 8 is missing, and section 6 "Tasks" holds Day View text. Waiting for sir's reply.
+
+## 2026-12-08 - manual fixed after sir's reply
+- sir said 4.4 and 4.10 are just formatting errors, so both are now proper headings.
+- "Sections" is part of 4.5 and not a separate sub-heading, so it is now a bold label inside 4.5.
+- section 8 was missed by mistake, so sections 9 to 13 are renumbered to 8 to 12 (Reviewer Workflow, Reports, Notifications, Leaves, Settings). Sub-numbers like 8.1 and 12.3 are updated too.
+- section 6 is renamed from "Tasks" to "Day View", as it is on the production version.
+- fixed the references that pointed to the wrong sections: "see 6.1" is now 5.1, "Part 2, Section 6" is now Section 5, "Part 2, 6.6" is now 5.6, and the "Part 3, Section 9" and "Section 12" references now point to Sections 8 and 11.
+- re-ran ingest.py: 46 pieces (4.4 and 4.10 are now their own pieces), no warnings, no lines lost.
+- only data/manual.md was changed. The docx in Downloads still has the old numbering, and updates.md still uses the old section numbers (§7.4, §13.2 and so on).
+
 
