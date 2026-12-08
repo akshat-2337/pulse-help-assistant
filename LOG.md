@@ -43,3 +43,21 @@
 - 7.5 is now only about editing or removing a time log, and the reviewer text moved to piece 8.
 - NOTE: a few pieces have only a heading and no real text (2 Getting Started, 11 Leaves, and the intro). Plan: skip pieces with under 40 characters of text when loading ChromaDB, so they don't take a search slot.
 - still open: updates.md still uses the old section numbers.
+
+## 2026-12-08 - loading the manual into ChromaDB (ingest.py, part 2)
+- checked the installed packages: langchain-chroma 1.2.0, langchain-ollama 1.2.0, chromadb 1.5.9. The names we planned to use (OllamaEmbeddings(model=...), Chroma, similarity_search) all match.
+- added build_index to ingest.py. It skips the intro and any piece with under 40 characters of text, and prints what it skipped.
+- each piece is turned into vectors with nomic-embed-text, using "§section title" plus the piece text. The original piece text is what gets saved.
+- LangChain's Chroma cannot save different text from what it turns into vectors, so the pieces are added with chromadb directly. Searching still goes through LangChain's Chroma.
+- the index is saved in chroma/. The old collection is deleted before each build, so running it again never makes duplicates.
+- added two flags: --build rebuilds the index, and --query "text" prints the top 4 matches as section | title. No chat model is used. Running with no flag still prints the old report.
+- ran --build: 53 pieces stored. Skipped: intro, 2 Getting Started, 11 Leaves.
+- ran --build a second time: still 53 pieces, so no duplicates.
+- tested 5 questions. The right section came first every time:
+  - "How do I log a break?" -> 7.3 Logging a Break
+  - "forgot to start my timer, now what?" -> 7.1 The Live Timer (7.2 Backlogged Entries came second)
+  - "how do I apply for leave" -> 11.2 Applying for Leave
+  - "who can approve my task" -> 8.2 If You Are the Assignee
+  - "how do I create a project" -> 4.2 Creating a Project
+- NOTE: nomic-embed-text works better with "search_document: " and "search_query: " added in front of the text. Not added yet. Could help if search results get worse.
+- still open: qwen2.5:7b is not used yet. It will write the answers from the top matches.

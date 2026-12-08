@@ -1,4 +1,4 @@
-"""Split the Pulse manual into one piece per sub-section. Part 1: splitting only."""
+"""Split the Pulse manual into one piece per sub-section, and index the pieces in Chroma."""
 
 import argparse
 import io
@@ -90,12 +90,90 @@ def find_warnings(pieces, lines):
     return warnings
 
 
+CHROMA_DIR = Path(__file__).parent / "chroma"
+COLLECTION = "manual"
+EMBED_MODEL = "nomic-embed-text"
+MIN_BODY_CHARS = 40
+
+
+# Opens the persistent Chroma client and the embedding model.
+def open_store(persist_dir):
+    """Return (chromadb client, OllamaEmbeddings) for the given folder."""
+    import chromadb
+    from langchain_ollama import OllamaEmbeddings
+
+    client = chromadb.PersistentClient(path=str(persist_dir))
+    return client, OllamaEmbeddings(model=EMBED_MODEL)
+
+
+# Splits the manual, embeds the useful pieces and stores them in Chroma.
+def build_index(path, persist_dir=CHROMA_DIR):
+    """Rebuild the Chroma collection from the manual. Returns the number of pieces stored.
+
+    The embedded text is "§{section} {title}\\n" + text; the stored document is the
+    original piece text. Any existing collection is deleted first, so reruns never duplicate.
+    """
+    import chromadb.errors
+
+    kept = []
+    for p in split_manual(path):
+        if p["section"] == "intro":
+            print(f"dropped: intro | {p['title']}")
+        elif len(piece_body(p).strip()) < MIN_BODY_CHARS:
+            print(f"dropped: {p['section']} | {p['title']}")
+        else:
+            kept.append(p)
+
+    client, embeddings = open_store(persist_dir)
+    try:
+        client.delete_collection(COLLECTION)
+    except chromadb.errors.NotFoundError:
+        pass
+    collection = client.create_collection(COLLECTION)
+
+    to_embed = [f"§{p['section']} {p['title']}\n" + p["text"] for p in kept]
+    collection.add(
+        ids=[f"{i:04d}-{p['section']}" for i, p in enumerate(kept)],
+        embeddings=embeddings.embed_documents(to_embed),
+        documents=[p["text"] for p in kept],
+        metadatas=[{"section": str(p["section"]), "title": str(p["title"])} for p in kept],
+    )
+    print(f"stored: {collection.count()} pieces in {persist_dir}")
+    return collection.count()
+
+
+# Runs a similarity search and prints the top matches (no chat model involved).
+def query_index(text, persist_dir=CHROMA_DIR, k=4):
+    """Print the top k matches for the query as 'section | title'."""
+    from langchain_chroma import Chroma
+
+    client, embeddings = open_store(persist_dir)
+    store = Chroma(
+        client=client,
+        collection_name=COLLECTION,
+        embedding_function=embeddings,
+        create_collection_if_not_exists=False,
+    )
+    print(f"query: {text}")
+    for doc in store.similarity_search(text, k=k):
+        print(f"{doc.metadata['section']} | {doc.metadata['title']}")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")  # the Windows console defaults to cp1252
     parser = argparse.ArgumentParser(description="Split the manual and print a report.")
     parser.add_argument("--seed", type=int, default=42, help="seed for the random sample")
     parser.add_argument("--path", default=DEFAULT_PATH, help="manual file (default: data/manual.md)")
+    parser.add_argument("--build", action="store_true", help="rebuild the Chroma index in chroma/")
+    parser.add_argument("--query", metavar="TEXT", help="print the top 4 matches from the index")
     args = parser.parse_args()
+
+    if args.build:
+        build_index(args.path, CHROMA_DIR)
+    if args.query:
+        query_index(args.query, CHROMA_DIR)
+    if args.build or args.query:
+        sys.exit(0)
 
     pieces = split_manual(args.path)
     print(f"Pieces: {len(pieces)}\n")
