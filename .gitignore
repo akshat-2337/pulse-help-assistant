@@ -1,0 +1,8 @@
+# Private source documents and generated vector database: never commit
+data/
+chroma/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
