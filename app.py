@@ -13,6 +13,11 @@ st.caption("Ask questions about the Pulse manual and get answers from the indexe
 with st.container():
     question = st.chat_input("Ask a question about Pulse")
 
-if question and question.strip():  # whitespace-only queries are ignored
+if question and question.strip():
     results = query_index(question, k=4)
-    # show results here
+    if not results:
+        st.warning("No matching sections found.")
+    for r in results:
+        st.subheader(f"§{r['section']} {r['title']}")
+        with st.expander("Show passage"):
+            st.markdown(r["text"])

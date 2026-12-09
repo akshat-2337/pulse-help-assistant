@@ -90,6 +90,9 @@ def find_warnings(pieces, lines):
     return warnings
 
 
+#ChromaDB setup 
+
+
 CHROMA_DIR = Path(__file__).parent / "chroma"
 COLLECTION = "manual"
 EMBED_MODEL = "nomic-embed-text"
@@ -142,9 +145,9 @@ def build_index(path, persist_dir=CHROMA_DIR):
     return collection.count()
 
 
-# Runs a similarity search and prints the top matches (no chat model involved).
+# Runs a similarity search and returns the top matches (no chat model involved).
 def query_index(text, persist_dir=CHROMA_DIR, k=4):
-    """Print the top k matches for the query as 'section | title'."""
+    """Return the top k matches for the query as dicts with section, title and text."""
     from langchain_chroma import Chroma
 
     client, embeddings = open_store(persist_dir)
@@ -154,9 +157,15 @@ def query_index(text, persist_dir=CHROMA_DIR, k=4):
         embedding_function=embeddings,
         create_collection_if_not_exists=False,
     )
-    print(f"query: {text}")
-    for doc in store.similarity_search(text, k=k):
-        print(f"{doc.metadata['section']} | {doc.metadata['title']}")
+    docs = store.similarity_search(text, k=k)
+    return [
+        {
+            "section": doc.metadata["section"],
+            "title": doc.metadata["title"],
+            "text": doc.page_content,
+        }
+        for doc in docs
+    ]
 
 
 if __name__ == "__main__":
@@ -171,7 +180,10 @@ if __name__ == "__main__":
     if args.build:
         build_index(args.path, CHROMA_DIR)
     if args.query:
-        query_index(args.query, CHROMA_DIR)
+        results = query_index(args.query, CHROMA_DIR)
+        print(f"query: {args.query}")
+        for r in results:
+            print(f"{r['section']} | {r['title']}")
     if args.build or args.query:
         sys.exit(0)
 
