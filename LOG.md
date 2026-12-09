@@ -120,5 +120,5 @@ return [
 - Added the 30 test questions to eval/questions.csv and ran `python eval/run_eval.py`.
 - This test only checks the search, which uses the nomic-embed-text embedding model. The chat model (qwen2.5:7b) was not used.
 - Search score: 21 of 22. All 18 in_manual questions passed, and 3 of the 4 depends_on_role questions passed.
-- The only FAIL was question 21 (who can transfer ownership of a project or archive it). The expected section was 3.2 (The ABM section), but search put 4.10 "Changing Status, Ownership and Archiving" first. I am not sure if this test is correct or wrong but more or less it returns the correct data source.
+- The only FAIL was question 21 (who can transfer ownership of a project or archive it). The expected section was 3.2 (The ABM section), but search put 4.10 "Changing Status, Ownership and Archiving" first. I am not sure if this test is correct or wrong but more or less the model returns the correct data source(s).
 - Added a short comment above each function in run_eval.py so it is easier to read. The code did not change.
