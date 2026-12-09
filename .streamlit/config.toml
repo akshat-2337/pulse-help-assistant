@@ -1,0 +1,6 @@
+
+[theme]
+primaryColor = "#1F6FEB"             # buttons, links, focus outline
+backgroundColor = "#FFFFFF"          # main page background
+secondaryBackgroundColor = "#F3F4F6" # sidebar and input background
+textColor = "#111827"                # text
