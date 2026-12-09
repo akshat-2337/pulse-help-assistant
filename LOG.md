@@ -83,6 +83,7 @@
 - Results disappear when a new question is asked. Fine for now. Will store the history in `st.session_state` later if needed.
 - Next: connect the search function, then show the four results with their section numbers and titles.
 
+<<<<<<< HEAD
 ## 2026-12-09 - Theme and query output
 - Changed the page theme using `.streamlit/config.toml`. The change applies to the whole page, including the chat input.
 - If needed the theme can be changed later accordingly.
@@ -108,6 +109,8 @@ return [
 - Each result appears on the page as a heading with its section number and title. Clicking it opens the passage.
 - The `--query` command still works and prints the results in the terminal.
 
+=======
+>>>>>>> f8cbff2 (Evaluation done; 21/22 score achieved - LOG updated)
 ## 2026-12-09 - search score script (eval/run_eval.py)
 - Wrote eval/run_eval.py. It runs each in_manual and depends_on_role question through `query_index(question, k=4)` and passes it if the expected section is among the 4 results. No chat model is used.
 - Results are saved to eval/search_results.csv, which is added to .gitignore.
@@ -115,6 +118,7 @@ return [
 - Error: eval/questions.csv has only the header row and no questions, so the score was 0 of 0 instead of 22.
 - Tested one made-up question through the script, and it returned 4 sections, so the search itself works from eval/.
 - Next: fill in the 22 questions in eval/questions.csv and re-run.
+<<<<<<< HEAD
 
 ## 2026-12-09 - search score results
 - Added the 30 test questions to eval/questions.csv and ran `python eval/run_eval.py`.
@@ -122,3 +126,5 @@ return [
 - Search score: 21 of 22. All 18 in_manual questions passed, and 3 of the 4 depends_on_role questions passed.
 - The only FAIL was question 21 (who can transfer ownership of a project or archive it). The expected section was 3.2 (The ABM section), but search put 4.10 "Changing Status, Ownership and Archiving" first. I am not sure if this test is correct or wrong but more or less the model returns the correct data source(s).
 - Added a short comment above each function in run_eval.py so it is easier to read. The code did not change.
+=======
+>>>>>>> f8cbff2 (Evaluation done; 21/22 score achieved - LOG updated)

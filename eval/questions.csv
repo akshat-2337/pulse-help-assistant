@@ -1,1 +1,31 @@
 id,type,question,expected_section,expected_answer
+1,in_manual,how do I log a break?,7.3,Steps for logging a break including the one-hour limit (verify against 7.3)
+2,in_manual,forgot to start my timer so what do I do now?,7.2,Add a backlogged entry for the missed time (verify against 7.2)
+3,in_manual,how do I start the timer on a task?,7.1,Use the live timer on the task; dragging a card on the Board also starts and stops it (verify against 7.1 and 4.4)
+4,in_manual,I entered the wrong time on a log. how do I fix it?,7.5,Click the edit icon next to the log; change the date and start and end times; save
+5,in_manual,how do I delete a time log?,7.5,Click the toggle next to the edit icon; give a reason; confirm
+6,in_manual,how do I make a task repeat every week?,5.3,Set the task to recur (daily; weekly; monthly or every N days) (verify against 5.3)
+7,in_manual,can I create lots of tasks in one go?,5.4,Use Bulk Create (verify steps against 5.4)
+8,in_manual,how do I send my task for review?,8.2,Move the task to In Review which stops the timer; open the task detail and click Submit for approval
+9,in_manual,someone sent me a task to approve. what do I do?,8.3,Review the task and approve it or send it back for rework (verify against 8.3)
+10,in_manual,how do I make sure a task gets checked by someone before it is done?,5.2,Turn on Require Reviewer for the task (verify against 5.2)
+11,in_manual,what are the columns on the board?,4.4,To Do; In Progress; In Review and Done
+12,in_manual,how do I find only the tasks assigned to me in a project?,4.5,Use View filters then View Assigned in the List view
+13,in_manual,how do I change the font size or theme?,2.4,Click your profile picture and adjust Appearance; Accent colour; Language; Font size or Notification sound
+14,in_manual,where do I see tasks that have no due date?,4.6,The Unscheduled panel on the right of the Calendar view
+15,in_manual,what does on track or at risk mean on a project?,4.7,The project status shows On track; At risk or Off track (verify against 4.7 and 4.8)
+16,in_manual,where can I see the company holiday list?,11.1,Settings then Organization then Holidays; only Admin can change the list
+17,in_manual,which of my tasks are overdue right now?,2.5,Overdue tab under Queued Tasks for this week; overdue dates are shown in red
+18,in_manual,how do I add a new user to Pulse?,2.1,Users with a company email (@puretech or @genesisad) sign in through single sign-on; guest users must be invited by an admin through Users
+19,depends_on_role,what are the Unfinished tasks cards on my home page?,2.5,Cards for In Progress; Sent for review; Needs your review. Planned/Ad hoc cards and the My tasks / My team's tasks toggle show only for BMs and above (Analysts and ABMs do not see them)
+20,depends_on_role,I am an analyst. can I create a new project?,4.2,Only ABMs and BMs can (verify against 4.2 and 3.5)
+21,depends_on_role,who can transfer ownership of a project or archive it?,3.2,ABMs can for projects they own (verify who else against 3.3 and 3.5)
+22,depends_on_role,can an analyst assign a task to an ABM?,3.1,Analysts assign to themselves or other Analysts; ABMs assign to their own level and below
+23,not_in_manual,how do I export my tasks to Jira?,,I couldn't find this in the Pulse manual. Please ask your Pulse admin.
+24,not_in_manual,how many hours did I log today?,,I couldn't find this in the Pulse manual. Please ask your Pulse admin.
+25,not_in_manual,how do I connect Pulse to Slack?,,I couldn't find this in the Pulse manual. Please ask your Pulse admin.
+26,not_in_manual,how many leaves do I have left this year?,,I couldn't find this in the Pulse manual. Please ask your Pulse admin.
+27,manual_wrong,I have two tasks running at the same time. is that blocked?,7.4,Allowed as multitasking blocks (updates.md) or the R4 reply
+28,manual_wrong,can I apply for leave over several date ranges?,11.2,Multiple date ranges are allowed (updates.md) or the R4 reply
+29,manual_wrong,can analysts see the Pending Approval tab?,,Analysts can also review but only fellow Analyst tasks (updates.md) or the R4 reply
+30,manual_wrong,what is the web address for Pulse?,2.1,pulse.puretech.com (updates.md) or the R4 reply
