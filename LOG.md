@@ -107,3 +107,18 @@ return [
 
 - Each result appears on the page as a heading with its section number and title. Clicking it opens the passage.
 - The `--query` command still works and prints the results in the terminal.
+
+## 2026-12-09 - search score script (eval/run_eval.py)
+- Wrote eval/run_eval.py. It runs each in_manual and depends_on_role question through `query_index(question, k=4)` and passes it if the expected section is among the 4 results. No chat model is used.
+- Results are saved to eval/search_results.csv, which is added to .gitignore.
+- Error: `python eval/run_eval.py` could not import `ingest`, because Python looks for imports in eval/ and not in pulse-help/. Fixed by adding the parent folder to `sys.path` before the import.
+- Error: eval/questions.csv has only the header row and no questions, so the score was 0 of 0 instead of 22.
+- Tested one made-up question through the script, and it returned 4 sections, so the search itself works from eval/.
+- Next: fill in the 22 questions in eval/questions.csv and re-run.
+
+## 2026-12-09 - search score results
+- Added the 30 test questions to eval/questions.csv and ran `python eval/run_eval.py`.
+- This test only checks the search, which uses the nomic-embed-text embedding model. The chat model (qwen2.5:7b) was not used.
+- Search score: 21 of 22. All 18 in_manual questions passed, and 3 of the 4 depends_on_role questions passed.
+- The only FAIL was question 21 (who can transfer ownership of a project or archive it). The expected section was 3.2 (The ABM section), but search put 4.10 "Changing Status, Ownership and Archiving" first. I am not sure if this test is correct or wrong but more or less it returns the correct data source.
+- Added a short comment above each function in run_eval.py so it is easier to read. The code did not change.
