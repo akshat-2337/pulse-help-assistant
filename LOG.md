@@ -82,3 +82,28 @@
 - Found unused imports (`build_index`, `CHROMA_DIR`, `DEFAULT_PATH`). To remove.
 - Results disappear when a new question is asked. Fine for now. Will store the history in `st.session_state` later if needed.
 - Next: connect the search function, then show the four results with their section numbers and titles.
+
+## 2026-12-09 - Theme and query output
+- Changed the page theme using `.streamlit/config.toml`. The change applies to the whole page, including the chat input.
+- If needed the theme can be changed later accordingly.
+- Restarted `streamlit run app.py` after the change so the new theme loaded.
+- When a query is entered, the results currently print to the terminal instead of the page. The search call is working, but the page does not show the results yet.
+
+## 2026-12-09 - Search results shown on the Streamlit page
+- The page now shows the top 4 matching sections for a question.
+- Replaced the placeholder in `app.py` with code that displays each result. If nothing matches, it shows a warning message.
+- Changed `query_index` in `ingest.py` to return a list of dictionaries instead of printing. Each dictionary has the keys `section`, `title` and `text`:
+
+```python
+return [
+    {
+        "section": doc.metadata["section"],
+        "title": doc.metadata["title"],
+        "text": doc.page_content,
+    }
+    for doc in docs
+]
+```
+
+- Each result appears on the page as a heading with its section number and title. Clicking it opens the passage.
+- The `--query` command still works and prints the results in the terminal.
