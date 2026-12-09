@@ -59,5 +59,26 @@
   - "how do I apply for leave" -> 11.2 Applying for Leave
   - "who can approve my task" -> 8.2 If You Are the Assignee
   - "how do I create a project" -> 4.2 Creating a Project
-- NOTE: nomic-embed-text works better with "search_document: " and "search_query: " added in front of the text. Not added yet. Could help if search results get worse.
-- still open: qwen2.5:7b is not used yet. It will write the answers from the top matches.
+
+## 2026-12-09 - testing the program for custom questions 
+- ran the query python ingest.py --query "*custom question*"
+- the program returned the top 4 most relevant headings for that particular question
+- for questions which are not related to the manual at all, they still return some results from manual.
+- will start by building the streamlit interface for the chat bot
+
+## 2026-12-09 - Building Streamlit interface in app.py
+- Created a basic Streamlit app with a page title and a search box.
+- Ran it using `streamlit run app.py`.
+- Tried to build the search box so that it does not accept a blank input.
+- Found an issue: the search button can still be clicked when the text box is empty.
+- Trying to fix it. Will update in the next log entry.
+
+## 2026-12-09 - Streamlit interface cont.
+- Built the frontend of the chat page: title, caption, and a chat input box.
+- Used `st.chat_input` instead of `st.text_input` with a button. An empty box should not be sent. Still need to test by pressing Enter on an empty box.
+- Put the input in `st.container()` so it sits in the page, not pinned to the bottom.
+- Added a check so that spaces-only input is ignored (`question.strip()`).
+- The search call `query_index(question, k=4)` is a placeholder. The search is not connected yet, and nothing is shown on the page.
+- Found unused imports (`build_index`, `CHROMA_DIR`, `DEFAULT_PATH`). To remove.
+- Results disappear when a new question is asked. Fine for now. Will store the history in `st.session_state` later if needed.
+- Next: connect the search function, then show the four results with their section numbers and titles.
