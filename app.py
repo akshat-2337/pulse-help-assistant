@@ -7,10 +7,12 @@ st.set_page_config(page_title="Pulse Help Assistant", page_icon=":robot_face:")
 st.title("Pulse help assistant")
 st.caption("Ask questions about the Pulse manual and get answers from the indexed content.")
 
-with st.form("search_form", border=False):
-    question = st.text_input("Ask a question about Pulse")
-    submitted = st.form_submit_button("Search")  # pressing Enter in the box also submits
+# chat_input has a single built-in send button (Enter also submits) that is
+# disabled until the box contains text. Placing it in a container keeps it
+# inline on the page instead of pinned to the bottom.
+with st.container():
+    question = st.chat_input("Ask a question about Pulse")
 
-if submitted and question.strip():  # empty queries are ignored
+if question and question.strip():  # whitespace-only queries are ignored
     results = query_index(question, k=4)
     # show results here
