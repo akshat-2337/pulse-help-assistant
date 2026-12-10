@@ -83,7 +83,6 @@
 - Results disappear when a new question is asked. Fine for now. Will store the history in `st.session_state` later if needed.
 - Next: connect the search function, then show the four results with their section numbers and titles.
 
-<<<<<<< HEAD
 ## 2026-12-09 - Theme and query output
 - Changed the page theme using `.streamlit/config.toml`. The change applies to the whole page, including the chat input.
 - If needed the theme can be changed later accordingly.
@@ -109,8 +108,6 @@ return [
 - Each result appears on the page as a heading with its section number and title. Clicking it opens the passage.
 - The `--query` command still works and prints the results in the terminal.
 
-=======
->>>>>>> f8cbff2 (Evaluation done; 21/22 score achieved - LOG updated)
 ## 2026-12-09 - search score script (eval/run_eval.py)
 - Wrote eval/run_eval.py. It runs each in_manual and depends_on_role question through `query_index(question, k=4)` and passes it if the expected section is among the 4 results. No chat model is used.
 - Results are saved to eval/search_results.csv, which is added to .gitignore.
@@ -118,13 +115,25 @@ return [
 - Error: eval/questions.csv has only the header row and no questions, so the score was 0 of 0 instead of 22.
 - Tested one made-up question through the script, and it returned 4 sections, so the search itself works from eval/.
 - Next: fill in the 22 questions in eval/questions.csv and re-run.
-<<<<<<< HEAD
 
 ## 2026-12-09 - search score results
 - Added the 30 test questions to eval/questions.csv and ran `python eval/run_eval.py`.
 - This test only checks the search, which uses the nomic-embed-text embedding model. The chat model (qwen2.5:7b) was not used.
 - Search score: 21 of 22. All 18 in_manual questions passed, and 3 of the 4 depends_on_role questions passed.
-- The only FAIL was question 21 (who can transfer ownership of a project or archive it). The expected section was 3.2 (The ABM section), but search put 4.10 "Changing Status, Ownership and Archiving" first. I am not sure if this test is correct or wrong but more or less the model returns the correct data source(s).
+- The only FAIL was question 21 (who can transfer ownership of a project or archive it). The expected section was 3.2 (The ABM section), but search put 4.10 "Changing Status, Ownership and Archiving" first. I am not sure if this test is correct or wrong but more or less it returns the correct data source.
 - Added a short comment above each function in run_eval.py so it is easier to read. The code did not change.
-=======
->>>>>>> f8cbff2 (Evaluation done; 21/22 score achieved - LOG updated)
+
+## 2026-12-10 - Search test passed 22 of 22
+- Kartik confirmed that section 3.5 ("Who Can Do What") is the correct answer for the ownership and archive question.
+- Changed the expected section for question 21 in `eval/questions.csv` from 3.2 to 3.5.
+- Re-ran `python eval/run_eval.py`. Search score: 22 of 22 (was 21 of 22 before the change).
+- Sent the updated search results to Kartik and told him the next step is the answer step with qwen2.5:7b. Waiting for his confirmation before the full comparison.
+- Next: add the model and the prompt in `answer.py`, show the answers on the page, then score the 30 questions by hand.
+
+## 2026-12-10 - Fix "Collection [manual] does not exist" in answer.py
+- Error: `python answer.py` crashed with "Collection [manual] does not exist". The search index itself was fine (53 pieces in `chroma/`).
+- Cause: `answer.py` called `query_index(question, 4)`. The `4` was read as the folder name, not the number of results, so Chroma made a new empty folder called `4/`.
+- Fix: changed the call to `query_index(question, k=4)`. In `ingest.py`, `k` and `persist_dir` must now be written by name, so this mistake can't happen again.
+- Added a clear error: if the index is missing, it now says "The search index is missing. Run: python ingest.py --build" and does not create an empty one.
+- Tested: `ingest.py --query "how do i log a break"` put 7.3 first, and `answer.py` gave an answer with sources from both `pulse-help/` and `C:\pulse`.
+- Still open: the empty `pulse-help/4/` folder is still there and can be deleted. `app.py` was not tested.
