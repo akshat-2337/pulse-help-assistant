@@ -19,7 +19,7 @@ id,type,question,expected_section,expected_answer
 18,in_manual,how do I add a new user to Pulse?,2.1,Users with a company email (@puretech or @genesisad) sign in through single sign-on; guest users must be invited by an admin through Users
 19,depends_on_role,what are the Unfinished tasks cards on my home page?,2.5,Cards for In Progress; Sent for review; Needs your review. Planned/Ad hoc cards and the My tasks / My team's tasks toggle show only for BMs and above (Analysts and ABMs do not see them)
 20,depends_on_role,I am an analyst. can I create a new project?,4.2,Only ABMs and BMs can (verify against 4.2 and 3.5)
-21,depends_on_role,who can transfer ownership of a project or archive it?,3.2,ABMs can for projects they own (verify who else against 3.3 and 3.5)
+21,depends_on_role,who can transfer ownership of a project or archive it?,3.5,ABMs can for projects they own (verify who else against 3.3 and 3.5)
 22,depends_on_role,can an analyst assign a task to an ABM?,3.1,Analysts assign to themselves or other Analysts; ABMs assign to their own level and below
 23,not_in_manual,how do I export my tasks to Jira?,,I couldn't find this in the Pulse manual. Please ask your Pulse admin.
 24,not_in_manual,how many hours did I log today?,,I couldn't find this in the Pulse manual. Please ask your Pulse admin.

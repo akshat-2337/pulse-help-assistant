@@ -146,17 +146,27 @@ def build_index(path, persist_dir=CHROMA_DIR):
 
 
 # Runs a similarity search and returns the top matches (no chat model involved).
-def query_index(text, persist_dir=CHROMA_DIR, k=4):
-    """Return the top k matches for the query as dicts with section, title and text."""
+def query_index(text, *, k=4, persist_dir=CHROMA_DIR):
+    """Return the top k matches for the query as dicts with section, title and text.
+
+    k and persist_dir are keyword-only, so query_index(q, 4) cannot pass 4 as the folder.
+    """
+    import chromadb.errors
     from langchain_chroma import Chroma
 
+    missing = "The search index is missing. Run: python ingest.py --build"
+    if not Path(persist_dir).is_dir():  # don't let PersistentClient create an empty folder
+        raise RuntimeError(missing)
     client, embeddings = open_store(persist_dir)
-    store = Chroma(
-        client=client,
-        collection_name=COLLECTION,
-        embedding_function=embeddings,
-        create_collection_if_not_exists=False,
-    )
+    try:
+        store = Chroma(
+            client=client,
+            collection_name=COLLECTION,
+            embedding_function=embeddings,
+            create_collection_if_not_exists=False,
+        )
+    except chromadb.errors.NotFoundError:
+        raise RuntimeError(missing) from None
     docs = store.similarity_search(text, k=k)
     return [
         {
@@ -180,7 +190,7 @@ if __name__ == "__main__":
     if args.build:
         build_index(args.path, CHROMA_DIR)
     if args.query:
-        results = query_index(args.query, CHROMA_DIR)
+        results = query_index(args.query, persist_dir=CHROMA_DIR)
         print(f"query: {args.query}")
         for r in results:
             print(f"{r['section']} | {r['title']}")
