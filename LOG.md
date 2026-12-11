@@ -83,7 +83,6 @@
 - Results disappear when a new question is asked. Fine for now. Will store the history in `st.session_state` later if needed.
 - Next: connect the search function, then show the four results with their section numbers and titles.
 
-<<<<<<< HEAD
 ## 2026-12-09 - Theme and query output
 - Changed the page theme using `.streamlit/config.toml`. The change applies to the whole page, including the chat input.
 - If needed the theme can be changed later accordingly.
@@ -109,8 +108,6 @@ return [
 - Each result appears on the page as a heading with its section number and title. Clicking it opens the passage.
 - The `--query` command still works and prints the results in the terminal.
 
-=======
->>>>>>> f8cbff2 (Evaluation done; 21/22 score achieved - LOG updated)
 ## 2026-12-09 - search score script (eval/run_eval.py)
 - Wrote eval/run_eval.py. It runs each in_manual and depends_on_role question through `query_index(question, k=4)` and passes it if the expected section is among the 4 results. No chat model is used.
 - Results are saved to eval/search_results.csv, which is added to .gitignore.
@@ -118,13 +115,47 @@ return [
 - Error: eval/questions.csv has only the header row and no questions, so the score was 0 of 0 instead of 22.
 - Tested one made-up question through the script, and it returned 4 sections, so the search itself works from eval/.
 - Next: fill in the 22 questions in eval/questions.csv and re-run.
-<<<<<<< HEAD
 
 ## 2026-12-09 - search score results
 - Added the 30 test questions to eval/questions.csv and ran `python eval/run_eval.py`.
 - This test only checks the search, which uses the nomic-embed-text embedding model. The chat model (qwen2.5:7b) was not used.
 - Search score: 21 of 22. All 18 in_manual questions passed, and 3 of the 4 depends_on_role questions passed.
-- The only FAIL was question 21 (who can transfer ownership of a project or archive it). The expected section was 3.2 (The ABM section), but search put 4.10 "Changing Status, Ownership and Archiving" first. I am not sure if this test is correct or wrong but more or less the model returns the correct data source(s).
+- The only FAIL was question 21 (who can transfer ownership of a project or archive it). The expected section was 3.2 (The ABM section), but search put 4.10 "Changing Status, Ownership and Archiving" first. I am not sure if this test is correct or wrong but more or less it returns the correct data source.
 - Added a short comment above each function in run_eval.py so it is easier to read. The code did not change.
-=======
->>>>>>> f8cbff2 (Evaluation done; 21/22 score achieved - LOG updated)
+
+## 2026-12-10 - Search test passed 22 of 22
+- Kartik confirmed that section 3.5 ("Who Can Do What") is the correct answer for the ownership and archive question.
+- Changed the expected section for question 21 in `eval/questions.csv` from 3.2 to 3.5.
+- Re-ran `python eval/run_eval.py`. Search score: 22 of 22 (was 21 of 22 before the change).
+- Sent the updated search results to Kartik and told him the next step is the answer step with qwen2.5:7b. Waiting for his confirmation before the full comparison.
+- Next: add the model and the prompt in `answer.py`, show the answers on the page, then score the 30 questions by hand.
+
+## 2026-12-10 - Answer step and updates.md
+- Wrote `answer.py`. It takes a question, gets the top 4 sections from `query_index`, adds the starting prompt from the spec, and sends it to `qwen2.5:7b` through `ChatOllama` (temperature 0). It returns the answer and the section labels.
+- Error: `python answer.py` failed with "Collection [manual] does not exist". The cause was that the Chroma index was missing in this copy, because `chroma/` is ignored by Git and is not carried by branches or pulls. Running `python ingest.py --build` fixed it. Running `--query` alone does not create the index.
+- Added `load_updates()` in `answer.py`. It reads `data/updates.md` and adds it to the prompt as an UPDATE section, so Kartik's corrections override the manual. It is outside the four search results, so it does not take a slot.
+- Tested the update with a few questions from the "manual is wrong" set (web address, overlapping time entries, Pending Approval tab).
+- Next: show the answers on the Streamlit page, then run the 30 questions through `answer()` and mark each answer right or wrong by hand.
+
+## 2026-12-10 - Model's answer shown on the Streamlit page
+- The page now shows the model's answer first, then the sources. Each source is a box with the section number and title that opens to show the passage.
+- If the manual has no answer, the page shows "I couldn't find this in the Pulse manual. Please ask your Pulse admin." in a blue box, with no sources.
+- Error: `app.py` could not use `answer.py`, because importing it asked for a question in the terminal, and it did not return the passages. Fixed by running the terminal question only when `answer.py` is run directly, and by returning the passages as `matches`.
+- The terminal still prints only the answer and sources, not the passage text.
+- Tested on the page and in the terminal: "How do I log a break?" gave §7.3, and "How do I export to Jira?" gave the "couldn't find" reply. The page and the terminal matched.
+- Still open: the browser-tab icon does not load, because `page_icon=":robot_face:"` is treated as a file name in this Streamlit version. Using `page_icon="🤖"` would fix it.
+
+## 2026-12-11 - Running the 30 questions on qwen2.5:7b
+- Wrote a python script in `run_answer.py` to run the 30 questions in the csv file and saved their outputs in answers.csv
+- First ran the questions on qwen 2.5:7b and saved it's answers.
+- Checked the timing of 'hello' on qwen 2.5:3b [3.397 seconds]
+- Changed the model in answer.py to 2.5:3b
+- Saved it's answers in answer.csv
+- Saved 2.5:7b 's answers in answer2.csv
+
+## 2026-12-11 - Marked the 3B and 7B answers, added timing and compared the models
+- Drafted Right/Wrong/Unsure marks for all 30 answers from each model, using kartik's review and the 8 marking rules. Saved in `eval/marked_3b.csv` and `eval/marked_7b.csv`. They are drafts, so I still need to confirm them.
+- Changed `answer.py` so it can take a model name, and added a `--model` option and a `seconds` column to `eval/run_answers.py`. Ran both models on all 30 questions, and their answers were exactly the same as the reviewed ones.
+- Result: 7B got 19 of 30 right and 3B got 16, but 3B was faster (1.8 s vs 2.6 s on average). Neither model made up an answer, and none took over 30 seconds. Saved in `eval/model_comparison.csv`.
+- Error: `answer.py` asked for a question when another file imported it, so `run_answers.py` got stuck. Fixed by running the terminal question only when `answer.py` is run directly.
+- Still open: 13 marks across 12 questions are Unsure and need a decision. They are listed in `eval/marking_report.md`. The new output files are in `.gitignore` because they contain text from the manual.
