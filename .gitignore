@@ -7,5 +7,14 @@ chroma/
 __pycache__/
 *.pyc
 
+# Chat log (questions, answers and ratings; contains text from the manual)
+logs/
+
 # Eval output
 eval/search_results.csv
+
+# Marks, timed runs, comparison and report (they contain text from the manual)
+eval/marked_*.csv
+eval/runs/
+eval/model_comparison.csv
+eval/marking_report.md
