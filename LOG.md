@@ -145,3 +145,18 @@ return [
 - Tested on the page and in the terminal: "How do I log a break?" gave §7.3, and "How do I export to Jira?" gave the "couldn't find" reply. The page and the terminal matched.
 - Still open: the browser-tab icon does not load, because `page_icon=":robot_face:"` is treated as a file name in this Streamlit version. Using `page_icon="🤖"` would fix it.
 
+## 2026-12-11 - Running the 30 questions on qwen2.5:7b
+- Wrote a python script in `run_answer.py` to run the 30 questions in the csv file and saved their outputs in answers.csv
+- First ran the questions on qwen 2.5:7b and saved it's answers.
+- Checked the timing of 'hello' on qwen 2.5:3b [3.397 seconds]
+- Changed the model in answer.py to 2.5:3b
+- Saved it's answers in answer.csv
+- Saved 2.5:7b 's answers in answer2.csv
+
+## 2026-12-11 - Marked the 3B and 7B answers, added timing and compared the models
+- Drafted Right/Wrong/Unsure marks for all 30 answers from each model, using kartik's review and the 8 marking rules. Saved in `eval/marked_3b.csv` and `eval/marked_7b.csv`. They are drafts, so I still need to confirm them.
+- Changed `answer.py` so it can take a model name, and added a `--model` option and a `seconds` column to `eval/run_answers.py`. Ran both models on all 30 questions, and their answers were exactly the same as the reviewed ones.
+- Result: 7B got 19 of 30 right and 3B got 16, but 3B was faster (1.8 s vs 2.6 s on average). Neither model made up an answer, and none took over 30 seconds. Saved in `eval/model_comparison.csv`.
+- Error: `answer.py` asked for a question when another file imported it, so `run_answers.py` got stuck. Fixed by running the terminal question only when `answer.py` is run directly.
+- Still open: 13 marks across 12 questions are Unsure and need a decision. They are listed in `eval/marking_report.md`. The new output files are in `.gitignore` because they contain text from the manual.
+

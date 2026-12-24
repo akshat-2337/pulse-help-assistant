@@ -1,4 +1,13 @@
-"""Split the Pulse manual into one piece per sub-section, and index the pieces in Chroma."""
+"""Prepares the Pulse manual for search.
+
+It splits the manual into one piece per numbered section, stores the pieces in a ChromaDB index,
+and finds the pieces closest to a question.
+
+Run from pulse-help/:
+    python ingest.py            split the manual and print a report with any warnings
+    python ingest.py --build    rebuild the search index in chroma/
+    python ingest.py --query "how do I log a break?"    show the top 4 matching sections
+"""
 
 import argparse
 import io
@@ -9,40 +18,33 @@ from collections import Counter
 from pathlib import Path
 
 DEFAULT_PATH = Path(__file__).parent / "data" / "manual.md"
-# "## 8.3 Logging a Break" -> number "8.3", title "Logging a Break" ("8." also works)
 
+# a numbered heading: "## 8.3 Logging a Break" gives number "8.3" and title "Logging a Break"
 NUMBERED = re.compile(r"^#{1,6}\s+(\d+(?:\.\d+)*)\.?\s+(.*?)\s*$")
-# any Markdown heading below the title level, numbered or not
-
+# any heading below the page title, numbered or not
 ANY_HEADING = re.compile(r"^#{2,6}\s+\S")
-# a numbered line that is not a Markdown heading, e.g. "4.10 Changing Status"
-
+# a numbered line missing the "#", such as "4.10 Changing Status"
 PLAIN_NUMBERED = re.compile(r"^\d+\.\d+\s+\S")
-# a top-level numbered heading, e.g. "## 8. The Reviewer Workflow"
+# a top-level numbered heading, such as "## 8. The Reviewer Workflow"
 TOP_LEVEL = re.compile(r"^#{1,6}\s+\d+\.?\s")
 
 
-# Reads the manual file and returns its lines.
 def read_lines(path):
-    """Read the file as UTF-8 and return its lines, each keeping its newline."""
+    """Read the manual and return its lines."""
     with open(path, encoding="utf-8") as f:
         return f.readlines()
 
 
-# Checks if a line is a numbered heading and returns its number and title.
 def parse_heading(line):
-    """Return (number, title) if the line is a numbered Markdown heading, else None."""
+    """Return (number, title) if the line is a numbered heading, otherwise None."""
     m = NUMBERED.match(line)
     return (m[1], m[2]) if m else None
 
 
-# Splits the manual into one piece per numbered heading.
 def split_manual(path):
-    """Split the manual into pieces: {'section', 'title', 'text'} per sub-section.
+    """Split the manual into pieces, one per numbered heading, each with its section, title and text.
 
-    Every numbered heading (8. or 8.3) starts a piece, so a top-level heading
-    keeps its intro text instead of joining the previous piece.
-    Everything before the first piece goes into 'intro'. No line is dropped.
+    Text before the first heading goes into an 'intro' piece, so no line is lost.
     """
     lines = read_lines(path)
     pieces = [{"section": "intro", "title": "(front matter)", "text": ""}]
@@ -54,21 +56,19 @@ def split_manual(path):
     return pieces
 
 
-# Returns a piece's text without its heading line.
 def piece_body(piece):
-    """Return the piece's text without its heading line (the intro has none)."""
+    """Return a piece's text without its heading line (the intro piece has no heading)."""
     if piece["section"] == "intro":
         return piece["text"]
     return piece["text"].partition("\n")[2]
 
 
-# Checks the split and returns warnings (empty, duplicate, cut tables, odd headings, lost lines).
 def find_warnings(pieces, lines):
-    """Return a list of warning strings about the split."""
+    """Check the split and return warnings: empty or duplicate sections, cut tables, odd headings, lost lines."""
     warnings = []
     for p in pieces:
         top_level = p["section"] != "intro" and "." not in p["section"]
-        if not top_level and not piece_body(p).strip():  # heading-only top-level pieces are fine
+        if not top_level and not piece_body(p).strip():  # a top-level heading may have no text of its own
             warnings.append(f"empty body: {p['section']} {p['title']}")
         for line in io.StringIO(p["text"]).readlines()[1:]:
             if TOP_LEVEL.match(line):
@@ -84,24 +84,23 @@ def find_warnings(pieces, lines):
             warnings.append(f"unnumbered heading kept in current piece: {line.rstrip()!r}")
         elif PLAIN_NUMBERED.match(line):
             warnings.append(f"numbered line without '#', not split: {line.rstrip()!r}")
+    # every line of the manual must appear in some piece
     kept = Counter(l for p in pieces for l in io.StringIO(p["text"]).readlines())
     for line, n in (Counter(lines) - kept).items():
         warnings.append(f"line missing from output ({n}x): {line.rstrip()!r}")
     return warnings
 
 
-#ChromaDB setup 
+# ---- ChromaDB search index ----
+
+CHROMA_DIR = Path(__file__).parent / "chroma"  # folder where the index is saved
+COLLECTION = "manual"  # name of the collection inside Chroma
+EMBED_MODEL = "nomic-embed-text"  # Ollama model that turns text into numbers for searching
+MIN_BODY_CHARS = 40  # pieces with less text than this are left out of the index
 
 
-CHROMA_DIR = Path(__file__).parent / "chroma"
-COLLECTION = "manual"
-EMBED_MODEL = "nomic-embed-text"
-MIN_BODY_CHARS = 40
-
-
-# Opens the persistent Chroma client and the embedding model.
 def open_store(persist_dir):
-    """Return (chromadb client, OllamaEmbeddings) for the given folder."""
+    """Open the saved Chroma database and the embedding model; return both."""
     import chromadb
     from langchain_ollama import OllamaEmbeddings
 
@@ -109,16 +108,14 @@ def open_store(persist_dir):
     return client, OllamaEmbeddings(model=EMBED_MODEL)
 
 
-# Splits the manual, embeds the useful pieces and stores them in Chroma.
 def build_index(path, persist_dir=CHROMA_DIR):
-    """Rebuild the Chroma collection from the manual. Returns the number of pieces stored.
+    """Split the manual, embed each piece and store it in Chroma; return how many pieces were stored.
 
-    The embedded text is "§{section} {title}\\n" + text; the stored document is the
-    original piece text. Any existing collection is deleted first, so reruns never duplicate.
+    The old index is deleted first, so running this again never creates duplicates.
     """
     import chromadb.errors
 
-    kept = []
+    kept = []  # pieces that have enough text to be useful
     for p in split_manual(path):
         if p["section"] == "intro":
             print(f"dropped: intro | {p['title']}")
@@ -134,6 +131,7 @@ def build_index(path, persist_dir=CHROMA_DIR):
         pass
     collection = client.create_collection(COLLECTION)
 
+    # the section number and title are added to the text being embedded, so searches can match them too
     to_embed = [f"§{p['section']} {p['title']}\n" + p["text"] for p in kept]
     collection.add(
         ids=[f"{i:04d}-{p['section']}" for i, p in enumerate(kept)],
@@ -145,17 +143,16 @@ def build_index(path, persist_dir=CHROMA_DIR):
     return collection.count()
 
 
-# Runs a similarity search and returns the top matches (no chat model involved).
 def query_index(text, *, k=4, persist_dir=CHROMA_DIR):
-    """Return the top k matches for the query as dicts with section, title and text.
+    """Search the index and return the k closest pieces as dicts with section, title and text.
 
-    k and persist_dir are keyword-only, so query_index(q, 4) cannot pass 4 as the folder.
+    The chat model is not used here, only the search.
     """
     import chromadb.errors
     from langchain_chroma import Chroma
 
     missing = "The search index is missing. Run: python ingest.py --build"
-    if not Path(persist_dir).is_dir():  # don't let PersistentClient create an empty folder
+    if not Path(persist_dir).is_dir():  # stop here, otherwise Chroma would create an empty folder
         raise RuntimeError(missing)
     client, embeddings = open_store(persist_dir)
     try:
@@ -178,8 +175,9 @@ def query_index(text, *, k=4, persist_dir=CHROMA_DIR):
     ]
 
 
+# command-line use: build the index, run a test query, or print the split report
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")  # the Windows console defaults to cp1252
+    sys.stdout.reconfigure(encoding="utf-8")  # so special characters print on the Windows console
     parser = argparse.ArgumentParser(description="Split the manual and print a report.")
     parser.add_argument("--seed", type=int, default=42, help="seed for the random sample")
     parser.add_argument("--path", default=DEFAULT_PATH, help="manual file (default: data/manual.md)")
@@ -197,6 +195,7 @@ if __name__ == "__main__":
     if args.build or args.query:
         sys.exit(0)
 
+    # default mode: list every piece, show 10 random ones to check by eye, then print any warnings
     pieces = split_manual(args.path)
     print(f"Pieces: {len(pieces)}\n")
     print(f"{'section':<8} {'title':<45} {'chars':>6}")

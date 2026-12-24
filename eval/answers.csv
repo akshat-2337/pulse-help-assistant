@@ -1,0 +1,69 @@
+﻿question,answer,reference_sections
+how do I log a break?,"Fill a gap the same way, but choose the **Break** tab and set the start and end times. No task is needed.",§7.3 Logging a Break; §6 Day View; §7.2 Backlogged Entries; §7.5 Editing or Removing a Time Log
+forgot to start my timer so what do I do now?,"§7.2 Backlogged Entries
+
+1. Open **Day View** in the Tasks hub and click the gap you want to fill.
+2. In the **Fill Gap** dialog, keep the **Task Log** tab selected.
+3. Set the **Start** and **End** times.
+4. Pick the task from the dropdown. Only tasks in To Do or In Progress appear, and a task with a timer running right now cannot be chosen.
+5. Add an optional remark and click **Log Task**.",§7.1 The Live Timer; §7.2 Backlogged Entries; §7.5 Editing or Removing a Time Log; §6 Day View
+how do I start the timer on a task?,"To start the timer on a task, move the task from **To Do** to **In Progress**. The timer starts immediately, and you can see it in the Active tasks button at the top right of your screen. Click this button to view all running timers with their task numbers, projects, and elapsed times.",§7.1 The Live Timer; §7.2 Backlogged Entries; §4.4 Board View; §5.7 Task Lifecycle
+I entered the wrong time on a log. how do I fix it?,"§7.5 Editing or Removing a Time Log
+
+1. Click the edit icon next to the log.
+2. Change the date and the start and end times.
+3. Save.",§7.5 Editing or Removing a Time Log; §7.2 Backlogged Entries; §7 Time Logging; §7.4 Rules That Keep Time Logs Honest
+how do I delete a time log?,"To delete a time log, click the toggle next to the edit icon, provide a reason, and confirm the deletion.",§7.5 Editing or Removing a Time Log; §7 Time Logging; §7.4 Rules That Keep Time Logs Honest; §7.2 Backlogged Entries
+how do I make a task repeat every week?,"§5.3 Recurring Tasks
+
+1. Turn on **Recurring Task**.
+2. Set the **Due Date** to the date the recurrence should stop.
+3. Choose a frequency: Weekly, Monthly, or Every N days.
+4. Select the appropriate frequency from the options provided.
+5. Click a button to save the changes and make the task recurring.",§5.3 Recurring Tasks; §5.4 Bulk-Creating Tasks; §2.5 Your Home Dashboard; §12.1 Task Library
+can I create lots of tasks in one go?,"Yes, you can create lots of tasks in one go by following these steps:
+
+1. In a project's list view, click **Bulk Create**.
+
+2. Download the sample template.
+
+3. Fill in one row per task, with the same details you would enter for a single task.
+
+4. Upload the file and click **Upload & Create**.",§5.4 Bulk-Creating Tasks; §5.1 Creating a Task; §12.1 Task Library; §5.7 Task Lifecycle
+how do I send my task for review?,"### 8.3 If You Are the Reviewer
+
+1. Open **Pending Approval** in the Tasks hub to see everything waiting on you.
+2. Review the work, then either approve it — which moves the task to Done — or send it back with your feedback.",§8.3 If You Are the Reviewer; §8.2 If You Are the Assignee; §8 The Reviewer Workflow; §5.2 Requiring a Reviewer
+someone sent me a task to approve. what do I do?,"### 8.2 If You Are the Assignee
+
+1. When the work is ready, move the task to **In Review**. This stops the timer.
+
+2. Open the task detail view and click **Submit for approval**.",§8.2 If You Are the Assignee; §8.3 If You Are the Reviewer; §5.2 Requiring a Reviewer; §8.1 Who Can Review Whom
+how do I make sure a task gets checked by someone before it is done?,"To ensure a task gets checked by someone before it is marked as done, follow these steps:
+
+1. If you are the assignee, make sure the task is marked as requiring a reviewer by checking the **Require Reviewer** option when creating the task. This makes the task go to a reviewer for approval before being marked as done.
+
+2. If you are the reviewer, you will be notified when a task is submitted for review. Review the work and either approve it (moving the task to Done) or send it back with feedback.",§8.2 If You Are the Assignee; §8.3 If You Are the Reviewer; §8 The Reviewer Workflow; §5.2 Requiring a Reviewer
+what are the columns on the board?,"The board has four columns that match the task statuses: **To Do**, **In Progress**, **In Review** and **Done**.",§4.4 Board View; §4.7 Overview Tab; §2.5 Your Home Dashboard; §2.3 Navigating the App
+how do I find only the tasks assigned to me in a project?,"To find only the tasks assigned to you in a project, use the **View Assigned** view filter in the **View filters** dropdown in the List or Board view.",§4.1 Finding a Project; §5.4 Bulk-Creating Tasks; §4.5 List View; §4.4 Board View
+how do I change the font size or theme?,"To change the font size or theme, click your profile picture at the top right, select **My Profile**, and then adjust **Appearance**, **Accent colour**, **Language**, **Font size**, and **Notification sound** from there.",§2.4 Changing Your Preferences; §2.2 Your First Login; §4.3 Inside a Project; §12 Settings You Can Change
+where do I see tasks that have no due date?,The Unscheduled panel on the right collects tasks that have no due date.,§4.6 Calendar View; §4.4 Board View; §7.2 Backlogged Entries; §2.5 Your Home Dashboard
+what does on track or at risk mean on a project?,"On track and at risk are status indicators used in Pulse to show the progress and health of a project. On track indicates the project is progressing as expected, while at risk suggests there might be issues that could affect the project's timeline or success.","§4 Working with Projects; §4.7 Overview Tab; §4.8 ""What’s the status?”; §4.3 Inside a Project"
+where can I see the company holiday list?,§11.1 Organisation-wide Holidays,§11.1 Organisation-wide Holidays; §11.2 Applying for Leave; §4.6 Calendar View; §4.5 List View
+which of my tasks are overdue right now?,"To determine which of your tasks are overdue right now, you should check the Queued Tasks for this week section on your Home Dashboard. Look for the Overdue tab, which lists tasks that are due earlier than today.",§2.5 Your Home Dashboard; §9.3 Hours by Category; §5.7 Task Lifecycle; §7.1 The Live Timer
+how do I add a new user to Pulse?,I couldn't find this in the Pulse manual. Please ask your Pulse admin.,§2.2 Your First Login; §2.1 Signing In; §3.4 Admin; §12.1 Task Library
+what are the Unfinished tasks cards on my home page?,"The Unfinished tasks cards on your home page show your open work as cards, each with a count. Clicking a card expands its list below the cards, and adding a new task is available at the top right.",§2.5 Your Home Dashboard; §4.4 Board View; §5.5 The Task Detail Panel; §5.7 Task Lifecycle
+I am an analyst. can I create a new project?,"Yes, as an Analyst you can create a new project.",§4.2 Creating a Project; §3.5 Who Can Do What; §3.1 Analyst; §4 Working with Projects
+who can transfer ownership of a project or archive it?,"Only the project creator or a member with the ""own projects"" permission can transfer ownership or archive a project.","§4.10 Changing Status, Ownership and Archiving; §4.3 Inside a Project; §4.8 ""What’s the status?”; §3.5 Who Can Do What"
+can an analyst assign a task to an ABM?,"No, an Analyst cannot assign a task to an ABM.",§3.5 Who Can Do What; §3.1 Analyst; §3.2 Associate Business Manager (ABM); §8.1 Who Can Review Whom
+how do I export my tasks to Jira?,I couldn't find this in the Pulse manual. Please ask your Pulse admin.,§5.7 Task Lifecycle; §5.4 Bulk-Creating Tasks; §12.1 Task Library; §5.1 Creating a Task
+how many hours did I log today?,I couldn't find this in the Pulse manual. Please ask your Pulse admin.,§7 Time Logging; §6 Day View; §7.2 Backlogged Entries; §7.4 Rules That Keep Time Logs Honest
+how do I connect Pulse to Slack?,I couldn't find this in the Pulse manual. Please ask your Pulse admin.,§2.1 Signing In; §2.3 Navigating the App; §3.4 Admin; §4.1 Finding a Project
+how many leaves do I have left this year?,I couldn't find this in the Pulse manual. Please ask your Pulse admin.,§11.2 Applying for Leave; §12.3 Leaves; §2.5 Your Home Dashboard; §9.1 Analytics
+I have two tasks running at the same time. is that blocked?,"They are allowed, as multitasking blocks.",§2.3 Navigating the App; §4.4 Board View; §2.5 Your Home Dashboard; §5.7 Task Lifecycle
+can I apply for leave over several date ranges?,"According to the UPDATE section, you can apply for leave over multiple date ranges.",§11.2 Applying for Leave; §12.3 Leaves; §11.1 Organisation-wide Holidays; §7.3 Logging a Break
+can analysts see the Pending Approval tab?,"§8.3 If You Are the Reviewer
+### 8.3 If You Are the Reviewer
+
+- Analysts can also review tasks, but only from other Analysts.",§8.3 If You Are the Reviewer; §4.7 Overview Tab; §5.2 Requiring a Reviewer; §8.2 If You Are the Assignee
+what is the web address for Pulse?,§2.1 Pulse's web address is pulse.puretech.com.,§2.1 Signing In; §1 About Pulse; §3.4 Admin; §4.1 Finding a Project
