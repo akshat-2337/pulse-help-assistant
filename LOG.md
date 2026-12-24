@@ -160,3 +160,8 @@ return [
 - Error: `answer.py` asked for a question when another file imported it, so `run_answers.py` got stuck. Fixed by running the terminal question only when `answer.py` is run directly.
 - Still open: 13 marks across 12 questions are Unsure and need a decision. They are listed in `eval/marking_report.md`. The new output files are in `.gitignore` because they contain text from the manual.
 
+## 2026-12-22 - Follow-up questions and multiple chats
+- The bot now handles follow-up questions by rewriting them as full questions before searching the manual.
+- Added several chats (chat1, chat2, ...) in a three-line menu, with delete buttons, and names and icons for the user and bot.
+- Sources are now links on one line, separated by commas. Fixed the browser-tab icon.
+- Re-ran the 30 test questions: same sources for all 30, 27 answers identical. Chats are still lost on page refresh.
